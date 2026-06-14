@@ -13,6 +13,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   ref
 ) {
   const inputId = id ?? rest.name;
+  const hintId = hint ? `${inputId}-hint` : undefined;
+
   return (
     <label htmlFor={inputId} className="grid gap-2">
       {label ? (
@@ -21,6 +23,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       <input
         ref={ref}
         id={inputId}
+        // Accessibility improvement: Link input to hint text for screen readers
+        aria-describedby={hintId}
         className={cn(
           "min-h-12 w-full min-w-0 rounded-xl border-2 border-line bg-surface px-4 py-3 text-sm font-semibold text-fg",
           "transition-colors duration-150 placeholder:text-fg-muted",
@@ -29,7 +33,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         )}
         {...rest}
       />
-      {hint ? <span className="text-[11px] text-fg-muted">{hint}</span> : null}
+      {hint ? (
+        <span id={hintId} className="text-[11px] text-fg-muted">
+          {hint}
+        </span>
+      ) : null}
     </label>
   );
 });
