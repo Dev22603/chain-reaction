@@ -1,0 +1,3 @@
+## 2023-10-27 - Input and Hint ARIA association
+**Learning:** Wrapping an input and its hint/helper text within a single `<label>` tag causes screen readers to incorrectly announce the hint as part of the primary accessible name, which makes the form field confusing.
+**Action:** Instead of wrapping both the label and the hint text in a `<label>` tag, separate them using a `<div>` wrapper, use a distinct `<label htmlFor="...">` for the label text, and link the hint using `aria-describedby` on the input. Generate unique IDs for the input and hint to ensure screen readers announce the hint only when the input receives focus.
