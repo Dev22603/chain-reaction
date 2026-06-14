@@ -1,0 +1,3 @@
+## 2024-06-14 - Avoiding GC Bottlenecks in Hot Game Loops
+**Learning:** In backend game logic, intermediate array allocations, higher-order functions (e.g., `.filter`), and `for...of` loops cause significant garbage collection bottlenecks in hot loops like `applyMove`.
+**Action:** Use primitives, mathematical boundary checks, direct array mutations (like `.push()`), and classic `for (let i = 0; i < len; i++)` loops in performance-critical JavaScript/TypeScript hot paths to prevent unnecessary allocation overhead. When optimizing grid boundary checks, use an additive approach from a base of 0 (e.g., `if (row > 0) mass += 1`) rather than a subtractive approach from 4, which handles edge cases (like 1x1 or 1xN grids) natively without extra logic.
