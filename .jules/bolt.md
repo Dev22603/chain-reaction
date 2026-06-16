@@ -1,0 +1,3 @@
+## 2025-06-16 - [Optimize Hot Loops]
+**Learning:** In backend game logic, intermediate array allocations and higher-order functions (e.g., `.filter`) in hot loops like `applyMove` can become severe performance bottlenecks. Also, an additive approach from a base of 0 (e.g., `if (row > 0) mass += 1`) instead of a subtractive approach correctly accounts for 1x1 or 1xN grid edge cases where a cell touches multiple opposing boundaries simultaneously.
+**Action:** Use primitives, mathematical boundary checks, and direct array mutations (like `.push()`) to prevent garbage collection bottlenecks and ensure correctness in grid logic optimizations.
