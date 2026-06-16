@@ -16,19 +16,28 @@ export function createBoard(rows: number, cols: number): Board {
 	return Array.from({ length: rows }, () => Array.from({ length: cols }, (): Cell => ({ owner: null, count: 0 })));
 }
 
-export function getNeighbors(row: number, col: number, rows: number, cols: number): Array<[number, number]> {
-	const candidates: Array<[number, number]> = [
-		[row - 1, col],
-		[row + 1, col],
-		[row, col - 1],
-		[row, col + 1],
-	];
+// Optimizations:
+// - getNeighbors: use direct push with boundary checks instead of array allocation + filter
+// - getCriticalMass: use additive mathematical boundary checking from 0 (handles 1xN correctly) instead of array length
 
-	return candidates.filter(([nextRow, nextCol]) => nextRow >= 0 && nextRow < rows && nextCol >= 0 && nextCol < cols);
+export function getNeighbors(row: number, col: number, rows: number, cols: number): Array<[number, number]> {
+	const neighbors: Array<[number, number]> = [];
+
+	if (row > 0) neighbors.push([row - 1, col]);
+	if (row < rows - 1) neighbors.push([row + 1, col]);
+	if (col > 0) neighbors.push([row, col - 1]);
+	if (col < cols - 1) neighbors.push([row, col + 1]);
+
+	return neighbors;
 }
 
 export function getCriticalMass(row: number, col: number, rows: number, cols: number): number {
-	return getNeighbors(row, col, rows, cols).length;
+	let mass = 0;
+	if (row > 0) mass += 1;
+	if (row < rows - 1) mass += 1;
+	if (col > 0) mass += 1;
+	if (col < cols - 1) mass += 1;
+	return mass;
 }
 
 export function applyMove(board: Board, row: number, col: number, playerIndex: PlayerIndex, rows: number, cols: number): Board {
