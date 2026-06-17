@@ -1,0 +1,3 @@
+## 2024-05-18 - [Accessible Input and Hint Text Wrappers]
+**Learning:** Wrapping an input and its hint/helper text within a single `<label>` element causes screen readers to incorrectly announce the hint as part of the primary accessible name, leading to confusion.
+**Action:** Always separate the input and its corresponding hint text into distinct elements using a structural wrapper like a `<div>`. Provide a dedicated `<label htmlFor="...">` for the main label text, and programmatically link the hint using the `aria-describedby` attribute on the input, pointing to a unique ID (robustly generated via `useId()`) on the hint element.
