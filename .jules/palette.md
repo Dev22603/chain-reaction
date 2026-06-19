@@ -1,0 +1,3 @@
+## 2024-10-24 - [Accessible Form Inputs]
+**Learning:** Wrapping an input and its hint/helper text within a single `<label>` tag causes screen readers to incorrectly announce the hint as part of the primary accessible name. Rely on programmatic associations rather than just visual hints.
+**Action:** Separate inputs and hints using a `<div>` wrapper, use a distinct `<label htmlFor="...">` for the label text, and link the hint using `aria-describedby` on the `<input>` element pointing to the unique `id` of the hint text element. In React components, prefer using `useId()` to robustly generate these unique IDs.
