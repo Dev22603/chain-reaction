@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Mail, UserPlus, X } from "lucide-react";
+import { Mail, UserPlus, X, Loader2 } from "lucide-react";
 import { DialogShell } from "@/components/dialogs/DialogShell";
 import { GoogleIcon } from "@/components/GoogleIcon";
 import { authApi, ApiClientError } from "@/lib/api";
@@ -112,7 +112,7 @@ export function AuthDialog({ open, onClose, onSuccess, onInteract }: AuthDialogP
           disabled={googleLoading}
           className="game-btn-shadow inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border-[3px] border-white/90 bg-white px-4 py-3 font-display text-sm tracking-wide text-fg [--btn-depth:#b9cfe4] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <GoogleIcon />
+          {googleLoading ? <Loader2 className="animate-spin" size={18} /> : <GoogleIcon />}
           {googleLoading ? "Redirecting…" : `Sign ${isSignup ? "up" : "in"} with Google`}
         </button>
 
@@ -167,7 +167,9 @@ export function AuthDialog({ open, onClose, onSuccess, onInteract }: AuthDialogP
             disabled={loading}
             className="btn-primary game-btn-shadow w-full px-4 py-3 text-base tracking-wide disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSignup ? (
+            {loading ? (
+              <Loader2 className="animate-spin" size={16} strokeWidth={2.5} aria-hidden="true" />
+            ) : isSignup ? (
               <UserPlus size={16} strokeWidth={2.5} aria-hidden="true" />
             ) : (
               <Mail size={16} strokeWidth={2.5} aria-hidden="true" />
