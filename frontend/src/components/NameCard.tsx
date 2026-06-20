@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { Check, Pencil, X } from "lucide-react";
+import { Check, Pencil, X, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { isValidDisplayName } from "@/lib/guestName";
 
@@ -96,7 +96,11 @@ export function NameCard({ displayName, canEdit, onSave, onInteract }: NameCardP
             aria-label="Save name"
             className="grid h-7 w-7 place-items-center rounded-lg bg-secondary text-white transition-transform hover:scale-105 active:scale-95 disabled:opacity-50"
           >
-            <Check size={14} strokeWidth={3} aria-hidden="true" />
+            {saving ? (
+              <Loader2 className="animate-spin" size={14} strokeWidth={3} aria-hidden="true" />
+            ) : (
+              <Check size={14} strokeWidth={3} aria-hidden="true" />
+            )}
           </button>
           <button
             type="button"
