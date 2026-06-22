@@ -206,13 +206,14 @@ interface FieldProps {
 // White-on-blue form field; the shared Input component is styled for white
 // surface panels, so the blue dialog carries its own.
 function Field({ label, name, value, onChange, type = "text", minLength, maxLength, autoComplete }: FieldProps) {
+  const inputId = `auth-${name}`;
   return (
-    <label htmlFor={`auth-${name}`} className="grid gap-1.5">
-      <span className="font-display text-[10px] uppercase tracking-[0.32em] text-white/85">
+    <div className="grid gap-1.5">
+      <label htmlFor={inputId} className="font-display text-[10px] uppercase tracking-[0.32em] text-white/85">
         {label}
-      </span>
+      </label>
       <input
-        id={`auth-${name}`}
+        id={inputId}
         name={name}
         type={type}
         value={value}
@@ -223,6 +224,6 @@ function Field({ label, name, value, onChange, type = "text", minLength, maxLeng
         onChange={(event) => onChange(event.target.value)}
         className="min-h-11 w-full min-w-0 rounded-xl border-2 border-white/80 bg-white px-4 py-2.5 text-sm font-semibold text-fg transition-colors placeholder:text-fg-muted focus:border-accent focus:outline-none"
       />
-    </label>
+    </div>
   );
 }
