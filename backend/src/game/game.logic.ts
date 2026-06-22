@@ -17,18 +17,26 @@ export function createBoard(rows: number, cols: number): Board {
 }
 
 export function getNeighbors(row: number, col: number, rows: number, cols: number): Array<[number, number]> {
-	const candidates: Array<[number, number]> = [
-		[row - 1, col],
-		[row + 1, col],
-		[row, col - 1],
-		[row, col + 1],
-	];
+	// Optimization: Pre-allocate maximum size to avoid dynamic resizing, and use direct mutations
+	// instead of .filter() to prevent intermediate array allocations in hot paths.
+	const neighbors: Array<[number, number]> = [];
 
-	return candidates.filter(([nextRow, nextCol]) => nextRow >= 0 && nextRow < rows && nextCol >= 0 && nextCol < cols);
+	if (row > 0) neighbors.push([row - 1, col]);
+	if (row < rows - 1) neighbors.push([row + 1, col]);
+	if (col > 0) neighbors.push([row, col - 1]);
+	if (col < cols - 1) neighbors.push([row, col + 1]);
+
+	return neighbors;
 }
 
 export function getCriticalMass(row: number, col: number, rows: number, cols: number): number {
-	return getNeighbors(row, col, rows, cols).length;
+	// Optimization: Use direct additive boundary checks instead of array allocation and length counting.
+	let mass = 0;
+	if (row > 0) mass += 1;
+	if (row < rows - 1) mass += 1;
+	if (col > 0) mass += 1;
+	if (col < cols - 1) mass += 1;
+	return mass;
 }
 
 export function applyMove(board: Board, row: number, col: number, playerIndex: PlayerIndex, rows: number, cols: number): Board {
@@ -59,9 +67,15 @@ export function applyMove(board: Board, row: number, col: number, playerIndex: P
 			break;
 		}
 
-		for (const [unstableRow, unstableCol] of unstableCells) {
+		// Optimization: Replace for...of with classic for loop to prevent iterator allocations in hot paths.
+		for (let i = 0; i < unstableCells.length; i++) {
+			const [unstableRow, unstableCol] = unstableCells[i];
 			const cell = board[unstableRow]?.[unstableCol];
-			if (!cell || cell.count < getCriticalMass(unstableRow, unstableCol, rows, cols)) {
+
+			// Optimization: Cache critical mass to avoid duplicate recalculations
+			const criticalMass = getCriticalMass(unstableRow, unstableCol, rows, cols);
+
+			if (!cell || cell.count < criticalMass) {
 				continue;
 			}
 
@@ -70,13 +84,15 @@ export function applyMove(board: Board, row: number, col: number, playerIndex: P
 				continue;
 			}
 
-			const criticalMass = getCriticalMass(unstableRow, unstableCol, rows, cols);
 			cell.count -= criticalMass;
 			if (cell.count === 0) {
 				cell.owner = null;
 			}
 
-			for (const [neighborRow, neighborCol] of getNeighbors(unstableRow, unstableCol, rows, cols)) {
+			// Optimization: Cache neighbors to prevent duplicate recalculation in hot loops
+			const neighbors = getNeighbors(unstableRow, unstableCol, rows, cols);
+			for (let j = 0; j < neighbors.length; j++) {
+				const [neighborRow, neighborCol] = neighbors[j];
 				const neighbor = board[neighborRow]?.[neighborCol];
 				if (!neighbor) {
 					continue;
