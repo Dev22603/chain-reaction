@@ -1,0 +1,3 @@
+## 2023-10-24 - [Optimize Game Logic Array Allocations]
+**Learning:** Avoid intermediate array allocations (`.filter`) and higher-order functions in backend game logic hot loops (e.g., `applyMove`, `getNeighbors`, `getCriticalMass`) to prevent garbage collection bottlenecks. Also, using standard `for (let i=0; i<len; i++)` instead of `for...of` loops removes iterator allocation overhead in performance-critical JavaScript/TypeScript hot paths. Optimizing grid boundary checks to use additive approaches from 0 correctly accounts for edge cases.
+**Action:** Always favor standard array mutations (e.g., `.push()`), mathematical boundary checks, and classic for-loops when optimizing performance-critical grid operations to minimize GC overhead and boost execution speed.
