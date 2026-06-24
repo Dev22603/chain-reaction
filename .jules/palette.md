@@ -1,0 +1,3 @@
+## 2024-03-24 - [Avoid `label` wrappers around inputs and hints]
+**Learning:** Wrapping an `<input>` and its hint/helper text within a single `<label>` tag causes screen readers to incorrectly announce the hint as part of the primary accessible name.
+**Action:** Always separate the input and its hint using a `<div>` wrapper, use a distinct `<label htmlFor="...">` for the label text, and link the hint using `aria-describedby` on the input element. Use `useId()` in React to generate these unique IDs robustly.
