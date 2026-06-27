@@ -16,19 +16,24 @@ export function createBoard(rows: number, cols: number): Board {
 	return Array.from({ length: rows }, () => Array.from({ length: cols }, (): Cell => ({ owner: null, count: 0 })));
 }
 
+// ⚡ Bolt Optimization: Replace object array allocation and map/filter with explicit push
 export function getNeighbors(row: number, col: number, rows: number, cols: number): Array<[number, number]> {
-	const candidates: Array<[number, number]> = [
-		[row - 1, col],
-		[row + 1, col],
-		[row, col - 1],
-		[row, col + 1],
-	];
-
-	return candidates.filter(([nextRow, nextCol]) => nextRow >= 0 && nextRow < rows && nextCol >= 0 && nextCol < cols);
+	const neighbors: Array<[number, number]> = [];
+	if (row > 0) neighbors.push([row - 1, col]);
+	if (row < rows - 1) neighbors.push([row + 1, col]);
+	if (col > 0) neighbors.push([row, col - 1]);
+	if (col < cols - 1) neighbors.push([row, col + 1]);
+	return neighbors;
 }
 
+// ⚡ Bolt Optimization: Use pure additive math instead of array allocation + filter + length
 export function getCriticalMass(row: number, col: number, rows: number, cols: number): number {
-	return getNeighbors(row, col, rows, cols).length;
+	let mass = 0;
+	if (row > 0) mass += 1;
+	if (row < rows - 1) mass += 1;
+	if (col > 0) mass += 1;
+	if (col < cols - 1) mass += 1;
+	return mass;
 }
 
 export function applyMove(board: Board, row: number, col: number, playerIndex: PlayerIndex, rows: number, cols: number): Board {
@@ -59,9 +64,14 @@ export function applyMove(board: Board, row: number, col: number, playerIndex: P
 			break;
 		}
 
-		for (const [unstableRow, unstableCol] of unstableCells) {
+		// ⚡ Bolt Optimization: Use explicit for loops instead of iterator allocation
+		for (let i = 0; i < unstableCells.length; i += 1) {
+			const unstableRow = unstableCells[i][0];
+			const unstableCol = unstableCells[i][1];
 			const cell = board[unstableRow]?.[unstableCol];
-			if (!cell || cell.count < getCriticalMass(unstableRow, unstableCol, rows, cols)) {
+
+			const criticalMass = getCriticalMass(unstableRow, unstableCol, rows, cols);
+			if (!cell || cell.count < criticalMass) {
 				continue;
 			}
 
@@ -70,20 +80,39 @@ export function applyMove(board: Board, row: number, col: number, playerIndex: P
 				continue;
 			}
 
-			const criticalMass = getCriticalMass(unstableRow, unstableCol, rows, cols);
 			cell.count -= criticalMass;
 			if (cell.count === 0) {
 				cell.owner = null;
 			}
 
-			for (const [neighborRow, neighborCol] of getNeighbors(unstableRow, unstableCol, rows, cols)) {
-				const neighbor = board[neighborRow]?.[neighborCol];
-				if (!neighbor) {
-					continue;
+			// ⚡ Bolt Optimization: Inline neighbor checking and avoid calling getNeighbors / array allocations
+			if (unstableRow > 0) {
+				const neighbor = board[unstableRow - 1]?.[unstableCol];
+				if (neighbor) {
+					neighbor.count += 1;
+					neighbor.owner = explodingOwner;
 				}
-
-				neighbor.count += 1;
-				neighbor.owner = explodingOwner;
+			}
+			if (unstableRow < rows - 1) {
+				const neighbor = board[unstableRow + 1]?.[unstableCol];
+				if (neighbor) {
+					neighbor.count += 1;
+					neighbor.owner = explodingOwner;
+				}
+			}
+			if (unstableCol > 0) {
+				const neighbor = board[unstableRow]?.[unstableCol - 1];
+				if (neighbor) {
+					neighbor.count += 1;
+					neighbor.owner = explodingOwner;
+				}
+			}
+			if (unstableCol < cols - 1) {
+				const neighbor = board[unstableRow]?.[unstableCol + 1];
+				if (neighbor) {
+					neighbor.count += 1;
+					neighbor.owner = explodingOwner;
+				}
 			}
 		}
 	}

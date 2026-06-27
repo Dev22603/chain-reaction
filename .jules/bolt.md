@@ -1,0 +1,3 @@
+## 2024-06-27 - [Game Logic Performance Bottlenecks]
+**Learning:** High-frequency game logic loops (e.g., `applyMove` simulating chain reactions) are extremely sensitive to garbage collection overhead. Intermediate array allocations (like inline tuples) and higher-order iteration methods (`for...of`, `.filter`, `.map`) create massive bottlenecks during deep recursion/simulation.
+**Action:** Always refactor hot path game logic to use classic iteration (`for (let i = 0...)`), basic mathematical boundary checks instead of mapping arrays, and primitive direct assignments (`.push()`) to eliminate iterator allocations and GC pauses.
