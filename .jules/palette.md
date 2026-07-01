@@ -1,0 +1,3 @@
+## 2024-07-02 - Form Inputs and Hint Accessibility
+**Learning:** When creating or fixing accessible form inputs, avoid wrapping the input and its hint/helper text within a single `<label>` tag, as screen readers will incorrectly announce the hint as part of the primary accessible name. Instead, separate them using a `<div>` wrapper, use a distinct `<label htmlFor="...">` for the label text, and link the hint using `aria-describedby` pointing to a unique ID.
+**Action:** Always verify form inputs with hints separate the label and hint text. Use `useId()` in React to generate unique IDs and associate the hint with the input via `aria-describedby`.
