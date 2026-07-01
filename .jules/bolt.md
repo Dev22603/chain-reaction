@@ -1,0 +1,3 @@
+## 2025-07-01 - Avoid iterator allocation in Node.js hot paths
+**Learning:** In highly nested, frequently executed game loops like `applyMove` evaluating chain reactions, `.filter()` and `for...of` loops create intermediate arrays and iterators that severely degrade performance by causing garbage collection bottlenecks. Boundary checks relying on these (e.g. `getNeighbors(r,c).length`) also unnecessarily allocate arrays.
+**Action:** When optimizing performance-critical logic boundaries, prefer classic `for (let i = 0; i < len; i++)` loops to iterate, direct mutation (e.g. `Array.push()`), and compute edge cases using additive mathematical operations from 0 (e.g., `let mass = 0; if (row > 0) mass += 1;`) to avoid all intermediate objects in the hot path.
