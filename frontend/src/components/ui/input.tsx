@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode, useId } from "react";
 import { cn } from "@/lib/cn";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -12,11 +12,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { className, label, hint, id, ...rest },
   ref
 ) {
-  const inputId = id ?? rest.name;
+  const generatedId = useId();
+  const inputId = id ?? rest.name ?? generatedId;
+  const hintId = `${inputId}-hint`;
+
   return (
-    <label htmlFor={inputId} className="grid gap-2">
+    <div className="grid gap-2">
       {label ? (
-        <span className="font-display text-[10px] uppercase tracking-[0.32em] text-fg-soft">{label}</span>
+        <label htmlFor={inputId} className="font-display text-[10px] uppercase tracking-[0.32em] text-fg-soft">
+          {label}
+        </label>
       ) : null}
       <input
         ref={ref}
@@ -27,9 +32,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           "focus:border-secondary focus:outline-none",
           className
         )}
+        aria-describedby={hint ? hintId : undefined}
         {...rest}
       />
-      {hint ? <span className="text-[11px] text-fg-muted">{hint}</span> : null}
-    </label>
+      {hint ? <span id={hintId} className="text-[11px] text-fg-muted">{hint}</span> : null}
+    </div>
   );
 });

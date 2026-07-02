@@ -1,0 +1,3 @@
+## 2024-03-01 - Avoid Wrapping Hints in Label Tags
+**Learning:** When creating accessible form inputs, avoid wrapping the input and its hint/helper text within a single `<label>` tag. Screen readers will incorrectly announce the hint as part of the primary accessible name.
+**Action:** Always separate the label and hint into distinct elements. Wrap the input group in a `<div>`, use a distinct `<label htmlFor="...">` for the main label, and link any hint text to the input using `aria-describedby` pointing to a unique ID.
