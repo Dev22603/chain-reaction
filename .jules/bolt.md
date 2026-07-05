@@ -1,0 +1,3 @@
+## 2025-07-05 - [Grid Boundary Checks Allocation Overhead]
+**Learning:** Calling `getNeighbors()` inside `getCriticalMass()` caused massive intermediate array allocations in tight game loops, significantly hurting performance. Using a base-0 additive approach (`if (row > 0) mass += 1`) instead of array allocations or subtractive checks avoids iterator overhead and correctly handles 1xN edge cases where multiple boundaries touch.
+**Action:** In game hot loops or 2D grid processing, prefer direct primitive operations and direct mutation (like `.push()` based on boundary checks) over higher-order functions (`.filter()`) and unnecessary intermediate objects.
