@@ -27,8 +27,15 @@ export function getNeighbors(row: number, col: number, rows: number, cols: numbe
 	return candidates.filter(([nextRow, nextCol]) => nextRow >= 0 && nextRow < rows && nextCol >= 0 && nextCol < cols);
 }
 
+// Optimized critical mass calculation: Avoids calling `getNeighbors` to prevent array allocations.
+// Instead, it uses additive boundary checks to count neighbors mathematically.
 export function getCriticalMass(row: number, col: number, rows: number, cols: number): number {
-	return getNeighbors(row, col, rows, cols).length;
+	let mass = 0;
+	if (row > 0) mass += 1;
+	if (row < rows - 1) mass += 1;
+	if (col > 0) mass += 1;
+	if (col < cols - 1) mass += 1;
+	return mass;
 }
 
 export function applyMove(board: Board, row: number, col: number, playerIndex: PlayerIndex, rows: number, cols: number): Board {
@@ -59,9 +66,13 @@ export function applyMove(board: Board, row: number, col: number, playerIndex: P
 			break;
 		}
 
-		for (const [unstableRow, unstableCol] of unstableCells) {
+		// Optimized loop: Classic for loop instead of `for...of` eliminates iterator object allocation.
+		for (let i = 0; i < unstableCells.length; i++) {
+			const [unstableRow, unstableCol] = unstableCells[i];
 			const cell = board[unstableRow]?.[unstableCol];
-			if (!cell || cell.count < getCriticalMass(unstableRow, unstableCol, rows, cols)) {
+
+			const criticalMass = getCriticalMass(unstableRow, unstableCol, rows, cols);
+			if (!cell || cell.count < criticalMass) {
 				continue;
 			}
 
@@ -70,20 +81,41 @@ export function applyMove(board: Board, row: number, col: number, playerIndex: P
 				continue;
 			}
 
-			const criticalMass = getCriticalMass(unstableRow, unstableCol, rows, cols);
 			cell.count -= criticalMass;
 			if (cell.count === 0) {
 				cell.owner = null;
 			}
 
-			for (const [neighborRow, neighborCol] of getNeighbors(unstableRow, unstableCol, rows, cols)) {
-				const neighbor = board[neighborRow]?.[neighborCol];
-				if (!neighbor) {
-					continue;
+			// Optimized neighbor updates: Inlining boundary checks and direct cell updates
+			// eliminates calls to `getNeighbors()`, preventing intermediate array allocation
+			// and higher order array functions in this highly active loop.
+			if (unstableRow > 0) {
+				const neighbor = board[unstableRow - 1]?.[unstableCol];
+				if (neighbor) {
+					neighbor.count += 1;
+					neighbor.owner = explodingOwner;
 				}
-
-				neighbor.count += 1;
-				neighbor.owner = explodingOwner;
+			}
+			if (unstableRow < rows - 1) {
+				const neighbor = board[unstableRow + 1]?.[unstableCol];
+				if (neighbor) {
+					neighbor.count += 1;
+					neighbor.owner = explodingOwner;
+				}
+			}
+			if (unstableCol > 0) {
+				const neighbor = board[unstableRow]?.[unstableCol - 1];
+				if (neighbor) {
+					neighbor.count += 1;
+					neighbor.owner = explodingOwner;
+				}
+			}
+			if (unstableCol < cols - 1) {
+				const neighbor = board[unstableRow]?.[unstableCol + 1];
+				if (neighbor) {
+					neighbor.count += 1;
+					neighbor.owner = explodingOwner;
+				}
 			}
 		}
 	}
