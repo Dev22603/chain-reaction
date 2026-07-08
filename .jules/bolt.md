@@ -1,0 +1,3 @@
+## 2024-07-08 - [Optimize Grid logic in Chain Reaction Engine]
+**Learning:** In backend game logic, intermediate array allocations and higher-order functions (e.g., `.filter`) in hot loops like `applyMove` can cause severe garbage collection bottlenecks and slow execution. Similarly, using `for...of` has iteration allocation overhead compared to classic `for` loops.
+**Action:** Replace intermediate array allocations and `.filter` with direct push boundaries check. Use additive approach for boundary checks (e.g. `getCriticalMass`) instead of relying on neighbor arrays length. Replace `for...of` with `for (let i = 0; i < len; i++)` to eliminate iterator allocation overhead.
