@@ -1,0 +1,3 @@
+## 2025-01-20 - [Input Label Structure for Screen Readers]
+**Learning:** Avoid wrapping an `<input>` and its `hint` or helper text within a single `<label>` tag. Doing so causes screen readers to conflate the accessible name, often incorrectly announcing the hint as part of the primary label text, leading to confusion.
+**Action:** Always separate the input, label, and hint elements into a wrapping `<div>` or fragment. Use a specific `<label htmlFor="...">` for the primary label and link the hint or error text to the input using `aria-describedby` pointing to a unique ID (e.g., generated via `useId()` in React).
